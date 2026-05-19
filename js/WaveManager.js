@@ -99,6 +99,6 @@ class WaveManager {
   }
 
   allDead() {
-    return this.enemies.length === 0;
+    return this.enemies.filter(e => e.alive).length === 0;
   }
 }

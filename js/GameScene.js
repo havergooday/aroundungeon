@@ -31,6 +31,8 @@ class GameScene extends Phaser.Scene {
     this._setupEventListeners();
     this._setupClickHandler();
 
+    this.scene.launch('UIScene');
+
     this.waveManager.startWave();
     this.waveActive = true;
 

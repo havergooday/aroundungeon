@@ -84,7 +84,7 @@ const WAVE_CONFIG = {
   atkScale: 1.1,
   bossEvery: 5,    // 5웨이브마다 보스
   bossMultiplier: 5,
-  spawnInterval: 2000,  // ms
+  spawnInterval: 1000,  // ms
 };
 
 const GRID_CONFIG = {
