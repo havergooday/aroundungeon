@@ -58,7 +58,7 @@ class GameScene extends Phaser.Scene {
   _setupEventListeners() {
     this.events.on('rpGained', (amt) => {
       this.researchPoints += amt;
-      this.scene.get('UIScene').updateRP(this.researchPoints);
+      this.scene.get('UIScene')?.updateRP(this.researchPoints);
     });
   }
 
@@ -97,7 +97,7 @@ class GameScene extends Phaser.Scene {
       const unit = this.inventory.shift();
       this.grid.placeUnit(col, row, unit);
       this._drawUnit(col, row, unit);
-      this.scene.get('UIScene').updateInventory(this.inventory);
+      this.scene.get('UIScene')?.updateInventory(this.inventory);
       this._startAttacking(col, row, unit);
     }
   }
@@ -125,7 +125,7 @@ class GameScene extends Phaser.Scene {
     this.grid.placeUnit(col, row, newUnit);
     this._drawUnit(col, row, newUnit);
     this._startAttacking(col, row, newUnit);
-    this.scene.get('UIScene').updateInventory(this.inventory);
+    this.scene.get('UIScene')?.updateInventory(this.inventory);
 
     // 합성 이펙트
     this.cameras.main.flash(200, 255, 200, 100);
@@ -156,16 +156,8 @@ class GameScene extends Phaser.Scene {
     const picked = base[Math.floor(Math.random() * base.length)];
     const unit = { classId: picked, ...CLASSES[picked] };
     this.inventory.push(unit);
-    this.scene.get('UIScene').updateInventory(this.inventory);
+    this.scene.get('UIScene')?.updateInventory(this.inventory);
 
-    // 전체 사망 시 다음 웨이브
-    if (this.waveManager.allDead() && !this.waveEndTimer) {
-      this.waveEndTimer = this.time.delayedCall(2000, () => {
-        this.waveEndTimer = null;
-        this.waveManager.nextWave();
-        this.scene.get('UIScene').updateWave(this.waveManager.wave);
-      });
-    }
   }
 
   _drawEnemy(enemy) {
@@ -275,6 +267,14 @@ class GameScene extends Phaser.Scene {
     this.waveManager.update(delta);
     for (const e of this.waveManager.enemies) {
       this._drawEnemy(e);
+    }
+
+    if (this.waveManager.allDead() && !this.waveEndTimer) {
+      this.waveEndTimer = this.time.delayedCall(2000, () => {
+        this.waveEndTimer = null;
+        this.waveManager.nextWave();
+        this.scene.get('UIScene')?.updateWave(this.waveManager.wave);
+      });
     }
   }
 }

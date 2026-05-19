@@ -5,7 +5,8 @@ class WaveManager {
     this.enemies = [];
     this.spawnTimer = null;
     this.pathPoints = [];
-    this.onEnemyKilled = null;
+    this.totalToSpawn = 0;
+    this.spawnedCount = 0;
   }
 
   buildPath(canvasW, canvasH, margin) {
@@ -26,21 +27,25 @@ class WaveManager {
     const hp = Math.floor(cfg.baseHp * Math.pow(cfg.hpScale, this.wave - 1)) * (isBoss ? cfg.bossMultiplier : 1);
     const atk = Math.floor(cfg.baseAtk * Math.pow(cfg.atkScale, this.wave - 1));
 
-    let spawned = 0;
-    this.spawnTimer = this.scene.time.addEvent({
-      delay: cfg.spawnInterval,
-      repeat: count - 1,
-      callback: () => {
-        this._spawnEnemy(hp, atk, isBoss, spawned);
-        spawned++;
-      },
-    });
+    this.totalToSpawn = count;
+    this.spawnedCount = 0;
+
+    // 첫 번째 적은 즉시 스폰
+    this._spawnEnemy(hp, atk, isBoss);
+
+    if (count > 1) {
+      this.spawnTimer = this.scene.time.addEvent({
+        delay: cfg.spawnInterval,
+        repeat: count - 2,
+        callback: () => this._spawnEnemy(hp, atk, isBoss),
+      });
+    }
   }
 
-  _spawnEnemy(hp, atk, isBoss, index) {
+  _spawnEnemy(hp, atk, isBoss) {
     const start = this.pathPoints[0];
     const enemy = {
-      id: Date.now() + index,
+      id: Date.now() + this.spawnedCount,
       x: start.x,
       y: start.y,
       hp,
@@ -54,6 +59,7 @@ class WaveManager {
       sprite: null,
       hpBar: null,
     };
+    this.spawnedCount++;
     this.enemies.push(enemy);
     this.scene.events.emit('enemySpawned', enemy);
   }
@@ -99,6 +105,7 @@ class WaveManager {
   }
 
   allDead() {
-    return this.enemies.filter(e => e.alive).length === 0;
+    return this.spawnedCount >= this.totalToSpawn &&
+           this.enemies.filter(e => e.alive).length === 0;
   }
 }

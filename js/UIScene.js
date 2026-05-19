@@ -7,6 +7,7 @@ class UIScene extends Phaser.Scene {
   }
 
   create() {
+    this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
     const W = this.scale.width;
 
     // 상단 HUD
